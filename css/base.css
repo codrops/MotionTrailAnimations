@@ -13,10 +13,6 @@
 	font-style: normal;
 }
 
-@font-feature-values 'AlphaLyrae' { 
-  @styleset { ss01: 1; ss02: 2; ss03: 3; ss04: 4; ss05: 5 } 
-}
-
 :root {
 	font-size: 13px;
 	--color-text: #fff;
@@ -28,8 +24,6 @@
 	--img-offset-x: 20px;
 	--img-offset-y: 20px;
 	--img-border-radius: 7px;
-	--color-bg-content: rgba(255,255,255,0.05);
-	--color-bg-demos: rgba(255,255,255,0.05);
 }
 
 body {
@@ -43,16 +37,8 @@ body {
 	overflow: hidden;
 	-webkit-touch-callout: none;
 	-webkit-user-select: none;
-	-moz-user-select: none;
-	-ms-user-select: none;
 	user-select: none;
-	min-height: 100vh;
-	/* mobile viewport bug fix */
-	min-height: -webkit-fill-available;
-}
-
-html {
-	height: -webkit-fill-available;
+	min-height: 100svh;
 }
 
 .demo-3 {
@@ -91,15 +77,56 @@ html {
 	--img-ratio: 1;
 }
 
+.demo-10 {
+	--img-width: 150px;
+	--img-ratio: 0.8;
+	/* The picture is cut into slices that move on their own, so it fills its box exactly and may leave it */
+	--img-offset-x: 0px;
+	--img-offset-y: 0px;
+}
+
+.demo-11 {
+	--img-width: 150px;
+	--img-ratio: 0.8;
+}
+
+.demo-12 {
+	--img-width: 150px;
+	--img-ratio: 0.8;
+}
+
+.demo-13 {
+	--img-width: 150px;
+	--img-ratio: 0.8;
+}
+
+.demo-14 {
+	--img-width: 240px;
+	--img-ratio: 1.4;
+}
+
+.demo-15 {
+	--img-width: 140px;
+	--img-ratio: 0.8;
+	--img-border-radius: 14px;
+}
+
+.demo-16 {
+	--img-width: 150px;
+	--img-ratio: 0.8;
+}
+
 /* Page Loader */
-.js .loading::before,
-.js .loading::after {
+.js body::before,
+.js body::after {
 	content: '';
 	position: fixed;
 	z-index: 2000;
+	/* Fades out once the page has loaded */
+	transition: opacity 0.5s, visibility 0s 0.5s;
 }
 
-.js .loading::before {
+.js body::before {
 	top: 0;
 	left: 0;
 	width: 100%;
@@ -107,22 +134,31 @@ html {
 	background: var(--color-bg);
 }
 
-.js .loading::after {
+.js body::after {
 	top: 50%;
 	left: 50%;
 	width: 60px;
 	height: 60px;
 	margin: -30px 0 0 -30px;
 	border-radius: 50%;
-	opacity: 0.4;
-	background: var(--color-link);
+	/* The pulse animates the color's transparency, which leaves opacity free for the fade out */
+	background: color-mix(in srgb, var(--color-link) 40%, transparent);
 	animation: loaderAnim 0.7s linear infinite alternate forwards;
+}
 
+.js body:not(.loading)::before,
+.js body:not(.loading)::after {
+	opacity: 0;
+	visibility: hidden;
+}
+
+.js body:not(.loading)::after {
+	animation-play-state: paused;
 }
 
 @keyframes loaderAnim {
 	to {
-		opacity: 1;
+		background: var(--color-link);
 		transform: scale3d(0.5,0.5,1);
 	}
 }
@@ -140,49 +176,22 @@ a:hover {
 }
 
 /* Better focus styles from https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible */
-a:focus {
-	/* Provide a fallback style for browsers
-	 that don't support :focus-visible */
-	outline: none;
-	background: lightgrey;
-}
-
-a:focus:not(:focus-visible) {
-	/* Remove the focus indicator on mouse-focus for browsers
-	 that do support :focus-visible */
-	background: inherit;
-}
-
 a:focus-visible {
-	/* Draw a very noticeable focus style for
-	 keyboard-focus on browsers that do support
-	 :focus-visible */
+	/* Draw a very noticeable focus style for keyboard-focus */
 	outline: 2px solid red;
-	background: transparent;
-}
-
-.unbutton {
-	background: none;
-	border: 0;
-	padding: 0;
-	margin: 0;
-	font: inherit;
-	cursor: pointer;
-}
-
-.unbutton:focus {
-	outline: none;
 }
 
 main {
 	padding: 1.25rem;
 	display: grid;
-	height: 100vh;
+	height: 100svh;
 	width: 100%;
 	grid-row-gap: 1.25rem;
 	grid-template-columns: 1fr;
 	grid-template-rows: auto 1fr auto auto;
 	grid-template-areas: 'frame' 'content' 'meta' 'demos';
+	/* Images flying past the screen's edges are cut off there, instead of widening the page */
+	overflow: clip;
 }
 
 .meta {
@@ -191,7 +200,7 @@ main {
 
 .meta__title {
 	margin: 0;
-	font-size: clamp(2rem,5vw,5rem);
+	font-size: clamp(1rem,2.5vw,2.5rem);
 	font-weight: 300;
 }
 
@@ -199,39 +208,29 @@ main {
 	margin: 0;
 }
 
-.demos {
+.frame__demos {
 	position: relative;
-	text-align: right;
 	grid-area: demos;
-	background: var(--color-bg-demos);
-	border-radius: 8px;
-	padding: 0.5rem;
 	display: flex;
-	grid-column-gap: 0.5rem;
-	grid-row-gap: 0.5rem;
-	align-items: flex-end;
-	align-content: flex-end;
 	flex-wrap: wrap;
-	justify-content: flex-end;
+	align-items: baseline;
+	align-content: flex-end;
+	gap: 0.5rem 1rem;
 	z-index: 200;
 }
 
-.demos span {
-	width: 100%;
+.frame__demos-label {
+	margin-right: 0.5rem;
 }
 
-.demo {
-	background: var(--color-bg);
-	aspect-ratio: 1;
-	flex: none;
-	width: 3rem;
-	display: grid;
-	place-items: center;
-	text-align: center;
-	border-radius: 5px;
+.frame__demo {
+	font-variant-numeric: tabular-nums;
+	/* A bigger area to tap or click than the number itself, without moving anything */
+	padding: 0.5rem 0.25rem;
+	margin: -0.5rem -0.25rem;
 }
 
-.demo--current {
+.frame__demo--current {
 	color: rgba(255,255,255,0.5);
 }
 
@@ -241,12 +240,13 @@ main {
 	position: relative;
 	display: grid;
 	grid-template-columns: auto auto;
-	grid-template-areas: 'title title' 'prev back' 'sponsor sponsor';
+	grid-template-areas: 'title title' 'links tags' 'sponsor sponsor';
 	grid-gap: 0.5rem;
 }
 
 body #cdawrap {
-    justify-self: start;
+	grid-area: sponsor;
+	justify-self: start;
 }
 
 .frame a {
@@ -260,20 +260,27 @@ body #cdawrap {
 	font-weight: inherit;
 }
 
-.frame__back {
-	grid-area: back;
+.frame__links,
+.frame__tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 2rem;
 }
 
-.frame__prev {
-	grid-area: prev;
+.frame__links {
+	grid-area: links;
+}
+
+.frame__tags {
+	grid-area: tags;
 }
 
 .content {
 	grid-area: content;
-	border-radius: 8px;
-	background: var(--color-bg-content);
 	position: relative;
 	z-index: 100;
+	/* The finger draws the trail here, so touch doesn't scroll, zoom or refresh the page */
+	touch-action: none;
 }
 
 .content__img {
@@ -292,8 +299,14 @@ body #cdawrap {
 	mix-blend-mode: screen;
 }
 
-.demo-8 .content__img {
+.demo-8 .content__img,
+.demo-10 .content__img {
 	overflow: visible;
+}
+
+/* Demo 10's slices are copies of the whole picture, each with the image's rounded corners, cut down to their strip */
+.demo-10 .content__img-inner {
+	border-radius: var(--img-border-radius);
 }
 
 .content__img-inner {
@@ -306,49 +319,15 @@ body #cdawrap {
 	left: calc( -1 * var(--img-offset-x) / 2 );
 }
 
-@supports(font-variant-alternates: styleset(ss02)) {
-  .show-if-variant-alternates-supported {
-    color: #f00;
-  }
-
-  .hide-if-variant-alternates-supported {
-    display: none;
-  } 
-
-  .show-if-no-variant-alternates-supported {
-    display: none;
-  }
-}
-
-@supports not (font-variant-alternates: styleset(ss02)) {
-  .hide-if-no-variant-alternates-support {
-    display: none;
-  }
-
-  .show-if-no-variant-alternates-supported {
-    color: #f00;
-  }
-
-}
-
-.ss01 {
-  font-variant-alternates: styleset(ss01);
-}
-
-.ss02 {
-  font-variant-alternates: styleset(ss02);
-}
-
-.ss03 {
-  font-variant-alternates: styleset(ss03);
-}
-
-.ss04 {
-  font-variant-alternates: styleset(ss04);
-}
-
-.ss05 {
-  font-variant-alternates: styleset(ss05);
+/* The WebGL variations draw on a canvas over the whole viewport. It sits inside the content element,
+   so like the DOM images it's above the title and below the frame and the nav. */
+.content__canvas {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
 }
 
 @media screen and (min-width: 53em) {
@@ -359,7 +338,7 @@ body #cdawrap {
 	}
 	.frame {
 		grid-template-columns: auto auto auto 1fr;
-		grid-template-areas:  'title back prev sponsor';
+		grid-template-areas:  'title links tags sponsor';
 		align-content: space-between;
 		align-items: end;
 		grid-gap: 2rem;
@@ -371,11 +350,10 @@ body #cdawrap {
 	.frame__title::before {
 		content: '_';
 	}
-	.demos {
+	.frame__demos {
 		justify-self: end;
-		grid-column-gap: 0.5rem;
-		grid-row-gap: 1rem;
-		padding: 1rem;
+		align-self: end;
+		justify-content: flex-end;
 	}
 
 	body #cdawrap {

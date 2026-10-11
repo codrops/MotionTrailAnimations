@@ -6,20 +6,11 @@ export class Image {
         el: null,   // Holds the reference to the main DOM element with class 'content__img'.
         inner: null, // Holds the reference to the inner DOM element with class 'content__img-inner'.
     };
-    // Default style properties for the image, initialized with initial values.
-    defaultStyle = {
-        scale: 1,   // Scale factor of the image, initialized to 1 (original size).
-        x: 0,       // Horizontal position of the image, initialized to 0.
-        y: 0,       // Vertical position of the image, initialized to 0.
-        opacity: 0  // Opacity of the image, initialized to 0 (completely transparent).
-    };
     // Property to hold the animation timeline for the image.
     timeline = null;
-    // Holds the bounding rectangle of the image element.
-    rect = null;
 
     /**
-     * Constructor for the Image class. Initializes the instance, sets up DOM references, and binds events.
+     * Constructor for the Image class. Initializes the instance and sets up DOM references.
      * @param {HTMLElement} DOM_el - The main DOM element for the image, expected to have a child with class 'content__img-inner'.
      */
     constructor(DOM_el) {
@@ -27,38 +18,50 @@ export class Image {
         this.DOM.el = DOM_el;
         // Find and assign the inner element (with class 'content__img-inner') to the 'inner' property of the 'DOM' object.
         this.DOM.inner = this.DOM.el.querySelector('.content__img-inner');
-        
-        // Call the getRect method to calculate and store the size and position of the image element.
-        this.getRect();
-        
-        // Call the initEvents method to set up event listeners for the image element.
-        this.initEvents();
+
+        // Center the image on its x and y position, instead of placing it by its top left corner. This way it never needs measuring.
+        gsap.set(this.DOM.el, {xPercent: -50, yPercent: -50});
     }
 
     /**
-     * The initEvents method sets up event handlers for the image element, particularly for the window resize event.
-     * @returns {void}
+     * The fade method shows the image at the given position with a plain fade, and nothing else moving.
+     * The trail uses it instead of its animation when the visitor prefers reduced motion.
+     * @param {number} x - Horizontal position of the image's center.
+     * @param {number} y - Vertical position of the image's center.
+     * @param {number} zIndex - z-index for the image.
+     * @param {boolean} [persist=false] - Whether the image stays visible instead of fading out again.
+     * @returns {Object} - The GSAP timeline of the fade.
      */
-    initEvents() {
-        // Define the resize method to reset image styles and recalculate its size and position on window resize.
-        this.resize = () => {
-            // Reset the image styles to default values using GSAP.
-            gsap.set(this.DOM.el, this.defaultStyle);
-            
-            // Recalculate and update the size and position of the image element.
-            this.getRect();
-        };
+    fade(x, y, zIndex, persist = false) {
+        // Clear whatever an earlier animation left on the image (scale, rotation, filters).
+        gsap.killTweensOf([this.DOM.el, this.DOM.inner]);
+        gsap.set([this.DOM.el, this.DOM.inner], {clearProps: 'transform,filter'});
 
-        // Add a window resize event listener that calls the defined resize method to handle image adjustments on window resize.
-        window.addEventListener('resize', () => this.resize());
-    }
+        const timeline = gsap.timeline()
+        .set(this.DOM.el, {
+            zIndex: zIndex,
+            xPercent: -50,
+            yPercent: -50,
+            x: x,
+            y: y
+        }, 0)
+        .fromTo(this.DOM.el, {
+            opacity: 0
+        }, {
+            duration: 0.3,
+            ease: 'power1',
+            opacity: 1
+        }, 0);
 
-    /**
-     * The getRect method calculates and stores the size and position of the image element in the 'rect' property.
-     * @returns {void}
-     */
-    getRect() {
-        // Use the getBoundingClientRect method to calculate and assign the size and position of the image element to the 'rect' property.
-        this.rect = this.DOM.el.getBoundingClientRect();
+        // then make it disappear
+        if ( !persist ) {
+            timeline.to(this.DOM.el, {
+                duration: 0.6,
+                ease: 'power1',
+                opacity: 0
+            }, 0.5);
+        }
+
+        return timeline;
     }
 }
